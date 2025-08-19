@@ -3,124 +3,171 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Timer Background Video</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timer with Modal</title>
   <style>
-    /* Fullscreen video background */
     body,
     html {
       margin: 0;
       padding: 0;
       height: 100%;
-      width: 100%;
       overflow: hidden;
-      font-family: "JetBrains Mono", monospace;
-      color: #fff;
+      font-family: Arial, sans-serif;
+      color: white;
     }
 
-    video#bgVideo {
+    /* Background Video */
+    #bgVideo {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
       z-index: -1;
-      /* di belakang konten */
+      object-fit: cover;
     }
 
-    /* Timer box fixed di pojok kanan atas */
-    #timerBox {
-      position: fixed;
+    /* Timer & Form */
+    .timer-container {
+      position: absolute;
       top: 20px;
       right: 20px;
-      background-color: rgba(0, 0, 0, 0.6);
-      padding: 15px 25px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 15px 20px;
       border-radius: 10px;
       text-align: center;
-      z-index: 10;
     }
 
-    #timerDisplay {
-      font-size: 36px;
+    #timer {
+      font-size: 24px;
+      font-weight: bold;
       margin-bottom: 10px;
     }
 
-    input[type="number"] {
-      width: 60px;
-      padding: 5px;
-      font-size: 16px;
+    input,
+    button {
+      padding: 5px 10px;
       border-radius: 5px;
       border: none;
-      text-align: center;
+      margin: 5px;
     }
 
     button {
-      padding: 6px 12px;
-      font-size: 16px;
-      border-radius: 5px;
-      border: none;
       cursor: pointer;
-      background-color: #89b4fa;
-      color: #1e1e2e;
+      background-color: #3498db;
+      color: white;
     }
 
     button:hover {
-      background-color: #71a1e0;
+      background-color: #2980b9;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      /* hidden default */
+      position: fixed;
+      z-index: 999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #2c3e50;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      color: white;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 15px;
+    }
+
+    .modal-content button {
+      background: #e74c3c;
+    }
+
+    .modal-content button:hover {
+      background: #c0392b;
     }
   </style>
 </head>
 
 <body>
-
-  <!-- Video Background -->
-  <video id="bgVideo" autoplay muted loop>
+  <!-- Background Video -->
+  <video autoplay muted loop id="bgVideo">
     <source src="vecteezy_abstract-background-of-party-concert-colorful-light-and_57065397.mp4" type="video/mp4">
-    Your browser does not support the video tag.
   </video>
 
-  <!-- Timer Box -->
-  <div id="timerBox">
-    <div id="timerDisplay">00:00</div>
-    <div>
-      <label>Minutes: <input type="number" id="minutesInput" min="1" value="5"></label>
-      <button id="startBtn">Start</button>
+  <!-- Timer + Input -->
+  <div class="timer-container">
+    <div id="timer">00:00</div>
+    <input type="number" id="minutesInput" placeholder="Menit" min="1">
+    <button onclick="startTimer()">Mulai</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="timerModal">
+    <div class="modal-content">
+      <h2>⏰ Waktu Habis!</h2>
+      <p>Timer sudah selesai.</p>
+      <button onclick="closeModal()">OK</button>
     </div>
   </div>
 
+  <!-- Audio -->
+  <audio id="alarmSound" src="timers-up" preload="auto"></audio>
+
   <script>
-    const timerDisplay = document.getElementById('timerDisplay');
-    const startBtn = document.getElementById('startBtn');
-    const minutesInput = document.getElementById('minutesInput');
-
     let timerInterval;
-    let remainingSeconds = 0;
-
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
+    let timeLeft = 0;
 
     function startTimer() {
       clearInterval(timerInterval);
-      const minutes = parseInt(minutesInput.value) || 1;
-      remainingSeconds = minutes * 60;
-      timerDisplay.textContent = formatTime(remainingSeconds);
+      const minutes = document.getElementById("minutesInput").value;
+      if (!minutes || minutes <= 0) return;
+
+      timeLeft = minutes * 60;
+      updateTimer();
 
       timerInterval = setInterval(() => {
-        remainingSeconds--;
-        timerDisplay.textContent = formatTime(remainingSeconds);
-        if (remainingSeconds <= 0) {
+        timeLeft--;
+        updateTimer();
+
+        if (timeLeft <= 0) {
           clearInterval(timerInterval);
-          alert("Time's up!");
+          showModal();
         }
       }, 1000);
     }
 
-    startBtn.addEventListener('click', startTimer);
-  </script>
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("timer").textContent =
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
 
+    function showModal() {
+      document.getElementById("timerModal").style.display = "flex";
+      document.getElementById("alarmSound").play();
+    }
+
+    function closeModal() {
+      document.getElementById("timerModal").style.display = "none";
+      const alarm = document.getElementById("alarmSound");
+      alarm.pause();
+      alarm.currentTime = 0;
+      timeLeft = 0;
+      document.getElementById("timer").textContent = "00:00";
+    }
+  </script>
 </body>
 
 </html>
