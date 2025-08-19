@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timer Background Video</title>
+  <style>
+    /* Fullscreen video background */
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "JetBrains Mono", monospace;
+      color: #fff;
+    }
+
+    video#bgVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      /* di belakang konten */
+    }
+
+    /* Timer box fixed di pojok kanan atas */
+    #timerBox {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 15px 25px;
+      border-radius: 10px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    #timerDisplay {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    input[type="number"] {
+      width: 60px;
+      padding: 5px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      text-align: center;
+    }
+
+    button {
+      padding: 6px 12px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      background-color: #89b4fa;
+      color: #1e1e2e;
+    }
+
+    button:hover {
+      background-color: #71a1e0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Video Background -->
+  <video id="bgVideo" autoplay muted loop>
+    <source src="vecteezy_abstract-background-of-party-concert-colorful-light-and_57065397.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- Timer Box -->
+  <div id="timerBox">
+    <div id="timerDisplay">00:00</div>
+    <div>
+      <label>Minutes: <input type="number" id="minutesInput" min="1" value="5"></label>
+      <button id="startBtn">Start</button>
+    </div>
+  </div>
+
+  <script>
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const minutesInput = document.getElementById('minutesInput');
+
+    let timerInterval;
+    let remainingSeconds = 0;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const minutes = parseInt(minutesInput.value) || 1;
+      remainingSeconds = minutes * 60;
+      timerDisplay.textContent = formatTime(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        timerDisplay.textContent = formatTime(remainingSeconds);
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert("Time's up!");
+        }
+      }, 1000);
+    }
+
+    startBtn.addEventListener('click', startTimer);
+  </script>
+
+</body>
+
+</html>
